@@ -2,7 +2,7 @@
 import express from "express";
 import mongoose from "mongoose";
 
-import Match, { PERFORMANCE_LEVELS } from "../models/Match.js";
+import Match from "../models/Match.js";
 import Player from "../models/Player.js";
 import Attendance from "../models/Attendance.js";
 
@@ -42,6 +42,55 @@ function cleanInput(body) {
 
 const withPlayers = (query, fields = PLAYER_FIELDS) =>
   query.populate("participants.player", fields);
+
+const matchDay = (match) =>
+  match?.date ? new Date(match.date).toISOString().slice(0, 10) : "";
+
+// Mark any participant who has an Absent attendance record on the match date.
+async function attachAbsentFlags(matches) {
+  const list = (Array.isArray(matches) ? matches : [matches]).map((m) =>
+    m.toObject ? m.toObject() : { ...m }
+  );
+
+  const days = [...new Set(list.map(matchDay).filter(Boolean))];
+  const playerIds = [
+    ...new Set(
+      list.flatMap((m) =>
+        (m.participants || [])
+          .map((p) => String(p.player?._id || p.player || ""))
+          .filter(Boolean)
+      )
+    ),
+  ];
+
+  const absentSet = new Set();
+  if (days.length && playerIds.length) {
+    const absentRecords = await Attendance.find({
+      date: { $in: days },
+      player: { $in: playerIds },
+      status: "Absent",
+    })
+      .select("date player")
+      .lean();
+
+    for (const r of absentRecords) {
+      absentSet.add(`${r.date}:${String(r.player)}`);
+    }
+  }
+
+  for (const m of list) {
+    const day = matchDay(m);
+    m.participants = (m.participants || []).map((p) => {
+      const pid = String(p.player?._id || p.player || "");
+      return {
+        ...p,
+        absent: Boolean(day && pid && absentSet.has(`${day}:${pid}`)),
+      };
+    });
+  }
+
+  return Array.isArray(matches) ? list : list[0];
+}
 
 function hasAssignedSport(user, sport) {
   return (user.assignedSports || []).some(
@@ -108,6 +157,37 @@ async function validateParticipants(ids, sport) {
   return { valid: true };
 }
 
+// Verify that no participant is marked Absent on the match date.
+async function validateNotAbsentOnDate(ids, dateValue) {
+  if (!ids.length || !dateValue) return { valid: true };
+  const parsed = new Date(dateValue);
+  if (Number.isNaN(parsed.getTime())) return { valid: true };
+  const day = parsed.toISOString().slice(0, 10);
+
+  const absentRecords = await Attendance.find({
+    date: day,
+    player: { $in: ids },
+    status: "Absent",
+  })
+    .populate("player", "firstName lastName playerId")
+    .lean();
+
+  if (absentRecords.length) {
+    const names = absentRecords
+      .map((r) =>
+        r.player
+          ? `${r.player.firstName} ${r.player.lastName}`.trim()
+          : String(r.player)
+      )
+      .join(", ");
+    return {
+      error: `Absent player(s) cannot be included in a match on ${day}: ${names}.`,
+    };
+  }
+
+  return { valid: true };
+}
+
 // Scout eligibility comes from the shared readiness module.
 const getScoutReadyPlayerIds = getReadyPlayerIds;
 
@@ -139,7 +219,7 @@ router.get("/", async (req, res) => {
         Match.find().sort({ date: 1, createdAt: -1 })
       );
 
-      return res.json(matches);
+      return res.json(await attachAbsentFlags(matches));
     }
 
     if (role === "coach") {
@@ -160,7 +240,7 @@ router.get("/", async (req, res) => {
         }).sort({ date: 1, createdAt: -1 })
       );
 
-      return res.json(matches);
+      return res.json(await attachAbsentFlags(matches));
     }
 
     if (role === "scout") {
@@ -178,8 +258,8 @@ router.get("/", async (req, res) => {
       const allowedIds = new Set(readyIds.map(String));
 
       return res.json(
-        matches.map((match) =>
-          filterMatchParticipants(match, allowedIds)
+        await attachAbsentFlags(
+          matches.map((match) => filterMatchParticipants(match, allowedIds))
         )
       );
     }
@@ -200,8 +280,8 @@ router.get("/", async (req, res) => {
       const allowedIds = new Set([String(req.user.player)]);
 
       return res.json(
-        matches.map((match) =>
-          filterMatchParticipants(match, allowedIds)
+        await attachAbsentFlags(
+          matches.map((match) => filterMatchParticipants(match, allowedIds))
         )
       );
     }
@@ -258,7 +338,7 @@ router.get("/:id", async (req, res) => {
         });
       }
 
-      return res.json(visibleMatch);
+      return res.json(await attachAbsentFlags(visibleMatch));
     }
 
     if (role === "player") {
@@ -282,7 +362,7 @@ router.get("/:id", async (req, res) => {
         new Set([playerId])
       );
 
-      return res.json(visibleMatch);
+      return res.json(await attachAbsentFlags(visibleMatch));
     }
 
     if (role !== "admin" && role !== "coach") {
@@ -319,8 +399,10 @@ router.get("/:id", async (req, res) => {
       presentThatDay.push(player);
     }
 
+    const enrichedMatch = await attachAbsentFlags(match);
+
     return res.json({
-      ...match.toObject(),
+      ...enrichedMatch,
       presentThatDay,
     });
   } catch (error) {
@@ -382,6 +464,15 @@ router.post("/", async (req, res) => {
 
       if (validation.error) {
         return res.status(400).json({ message: validation.error });
+      }
+
+      const attendanceCheck = await validateNotAbsentOnDate(
+        check.ids,
+        input.date
+      );
+
+      if (attendanceCheck.error) {
+        return res.status(400).json({ message: attendanceCheck.error });
       }
 
       input.participants = check.ids.map((player) => ({ player }));
@@ -478,6 +569,15 @@ router.patch("/:id", async (req, res) => {
 
       if (validation.error) {
         return res.status(400).json({ message: validation.error });
+      }
+
+      const attendanceCheck = await validateNotAbsentOnDate(
+        check.ids,
+        input.date || current.date
+      );
+
+      if (attendanceCheck.error) {
+        return res.status(400).json({ message: attendanceCheck.error });
       }
 
       const rated = new Map(
@@ -584,22 +684,49 @@ router.post("/:id/result", async (req, res) => {
       return res.status(400).json({ message: validation.error });
     }
 
+    const attendanceCheck = await validateNotAbsentOnDate(
+      check.ids,
+      current.date
+    );
+
+    if (attendanceCheck.error) {
+      return res.status(400).json({ message: attendanceCheck.error });
+    }
+
     const performanceById = new Map();
 
     for (const row of rows) {
-      const performance = row.performance || "";
+      const raw = row.performance;
+      let score = null;
 
-      if (
-        performance &&
-        !PERFORMANCE_LEVELS.includes(performance)
-      ) {
-        return res.status(400).json({
-          message: `Performance must be one of: ${PERFORMANCE_LEVELS.join(", ")}.`,
-        });
+      if (raw !== null && raw !== undefined && raw !== "") {
+        const parsed = Number(raw);
+        if (!Number.isInteger(parsed) || parsed < 1 || parsed > 10) {
+          return res.status(400).json({
+            message: "Performance score must be a whole number from 1 to 10.",
+          });
+        }
+        score = parsed;
       }
 
-      performanceById.set(String(row.player), performance);
+      performanceById.set(String(row.player), score);
     }
+
+    const day = matchDay(current);
+    const absentOnDay =
+      day && check.ids.length
+        ? new Set(
+            (
+              await Attendance.find({
+                date: day,
+                player: { $in: check.ids },
+                status: "Absent",
+              })
+                .select("player")
+                .lean()
+            ).map((r) => String(r.player))
+          )
+        : new Set();
 
     const match = await Match.findByIdAndUpdate(
       req.params.id,
@@ -609,7 +736,9 @@ router.post("/:id/result", async (req, res) => {
         resultRecordedAt: new Date(),
         participants: check.ids.map((player) => ({
           player,
-          performance: performanceById.get(player) || "",
+          performance: absentOnDay.has(player)
+            ? null
+            : performanceById.get(player) ?? null,
         })),
       },
       {
@@ -619,7 +748,7 @@ router.post("/:id/result", async (req, res) => {
     );
 
     res.json(
-      await withPlayers(Match.findById(match._id))
+      await attachAbsentFlags(await withPlayers(Match.findById(match._id)))
     );
   } catch (error) {
     if (

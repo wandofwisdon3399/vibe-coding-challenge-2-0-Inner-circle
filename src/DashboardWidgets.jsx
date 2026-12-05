@@ -1,5 +1,6 @@
+"use client";
+
 import { useMemo } from "react";
-import "./DashboardWidgets.css";
 
 // ---- helpers shared with App.jsx -------------------------------------------
 

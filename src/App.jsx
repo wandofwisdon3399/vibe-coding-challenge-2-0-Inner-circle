@@ -1,6 +1,7 @@
 
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
-import "./App.css";
 import LoginPage from "./LoginPage.jsx";
 import ChangePasswordPage from "./ChangePasswordPage.jsx";
 import AttendancePage, { PlayerAttendanceCard } from "./AttendancePage.jsx";
@@ -12,6 +13,7 @@ import ScoutWorkspace from "./ScoutWorkspace.jsx";
 import PlayerWorkspace from "./PlayerWorkspace.jsx";
 import CoachWorkspace from "./CoachWorkspace.jsx";
 import TrialReadinessPage from "./TrialReadinessPage.jsx";
+import TrialSquadPage from "./TrialSquadPage.jsx";
 import {
   useDrawer,
   usePageHistory,
@@ -50,7 +52,8 @@ const NAV = [
   { id: "games", label: "Games", icon: "⚽" },
   { id: "attendance", label: "Attendance", icon: "☑" },
   { id: "matches", label: "Matches", icon: "⚑" },
-  { id: "trials", label: "Trial Readiness", icon: "◎" },
+  { id: "trials", label: "Trial Readiness", icon: "★" },
+  { id: "squads", label: "Trial Squad", icon: "🏆" },
 ];
 
 const ADMIN_PAGES = NAV.map((item) => item.id);
@@ -619,6 +622,7 @@ function App() {
     attendance: "Attendance",
     matches: "Matches",
     trials: "Trial Readiness",
+    squads: "Trial Squad",
   };
 
   // Player registration form
@@ -1821,6 +1825,8 @@ function App() {
             ? <AttendancePage />
             : activePage === "trials"
             ? <TrialReadinessPage role="admin" />
+            : activePage === "squads"
+            ? <TrialSquadPage currentUser={currentUser} onLogout={handleLogout} />
             : null}
 
           <footer className="footer">

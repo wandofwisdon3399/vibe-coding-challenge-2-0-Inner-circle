@@ -1,5 +1,6 @@
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
-import "./TrialReadinessPage.css";
 
 const READINESS_URL = "/api/readiness";
 
@@ -210,7 +211,7 @@ function PlayerDetail({ playerSummary, onClose }) {
             <p className="tr-muted">
               Average rating:{" "}
               <strong className="tr-strong">{metrics.performanceLabel}</strong>{" "}
-              ({metrics.avgPerformance} out of 4) across{" "}
+              ({metrics.avgPerformance} out of 10) across{" "}
               {metrics.ratedMatches} rated{" "}
               {metrics.ratedMatches === 1 ? "match" : "matches"}. Shown for
               information; it does not change readiness.
@@ -282,7 +283,13 @@ function PlayerDetail({ playerSummary, onClose }) {
                             </small>
                           </td>
                           <td>{match.result || "—"}</td>
-                          <td>{match.performance || "Not rated"}</td>
+                          <td>
+                            {match.absent
+                              ? "Absent"
+                              : typeof match.performance === "number"
+                              ? `${match.performance} / 10`
+                              : match.performance || "Not rated"}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -392,6 +399,12 @@ export default function TrialReadinessPage({ role = "admin" }) {
       status: (a, b) =>
         Number(b.ready) - Number(a.ready) ||
         b.criteriaMet - a.criteriaMet ||
+        (b.metrics.avgPerformance ?? -1) - (a.metrics.avgPerformance ?? -1) ||
+        (b.metrics.attendancePct ?? -1) - (a.metrics.attendancePct ?? -1) ||
+        byName(a, b),
+      score: (a, b) =>
+        (b.metrics.avgPerformance ?? -1) - (a.metrics.avgPerformance ?? -1) ||
+        (b.metrics.attendancePct ?? -1) - (a.metrics.attendancePct ?? -1) ||
         byName(a, b),
       attendance: (a, b) =>
         (b.metrics.attendancePct ?? -1) - (a.metrics.attendancePct ?? -1) ||
@@ -546,6 +559,7 @@ export default function TrialReadinessPage({ role = "admin" }) {
                   aria-label="Sort players"
                 >
                   <option value="status">Sort: Readiness</option>
+                  <option value="score">Sort: Match Score</option>
                   <option value="attendance">Sort: Attendance</option>
                   <option value="matches">Sort: Matches</option>
                   <option value="name">Sort: Name</option>
@@ -616,6 +630,14 @@ export default function TrialReadinessPage({ role = "admin" }) {
                         <span>{criterion.label}</span>
                       </div>
                     ))}
+                    <div className={p.metrics.avgPerformance !== null ? "met" : ""}>
+                      <b>
+                        {p.metrics.avgPerformance !== null
+                          ? `${p.metrics.avgPerformance} / 10`
+                          : "—"}
+                      </b>
+                      <span>Match score</span>
+                    </div>
                   </div>
 
                   <div className="tr-status">

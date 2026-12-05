@@ -4,11 +4,17 @@ import bcrypt from "bcryptjs";
 
 import Scout from "../models/Scout.js";
 import User from "../models/User.js";
-import { authenticate, authorizeRoles } from "../middleware/auth.js";
+import {
+  authenticate,
+  authorizeRoles,
+} from "../middleware/auth.js";
 
 const router = express.Router();
 
-// Scout accounts are managed by the Admin only.
+// ============================================================================
+// ADMIN-ONLY ROUTES (Scout account management)
+// ============================================================================
+
 router.use(authenticate, authorizeRoles("admin"));
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
@@ -153,7 +159,6 @@ router.post("/", async (req, res) => {
       },
     });
   } catch (error) {
-    // If profile creation fails, remove the account created above.
     if (createdUser) {
       await User.deleteOne({ _id: createdUser._id }).catch(() => {});
     }

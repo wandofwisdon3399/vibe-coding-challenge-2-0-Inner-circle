@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
-import "./PlayerWorkspace.css";
+import TrialSquadPage from "./TrialSquadPage.jsx";
 import quoteImage from "./assets/player-quote.jpg";
 import {
   useDrawer,
@@ -61,6 +63,7 @@ const TABS = [
   { id: "overview", label: "Overview" },
   { id: "attendance", label: "Attendance" },
   { id: "matches", label: "Matches" },
+  { id: "squads", label: "Trial Squads" },
 ];
 
 const PLAYER_TABS = TABS.map((item) => item.id);
@@ -142,7 +145,13 @@ export default function PlayerWorkspace({ user, onLogout }) {
   const upcoming = matches
     .filter((m) => m.status === "Upcoming")
     .sort((a, b) => new Date(a.date) - new Date(b.date));
-  const myPerformance = (match) => match.participants?.[0]?.performance || "";
+  const myPerformance = (match) => {
+    const participant = match.participants?.[0];
+    if (participant?.absent) return "Absent";
+    const perf = participant?.performance;
+    if (typeof perf === "number") return `${perf} / 10`;
+    return perf || "";
+  };
 
   const percentage = attendance?.percentage;
 
@@ -324,7 +333,7 @@ export default function PlayerWorkspace({ user, onLogout }) {
 
                 <figure className="pw-quote">
                   <img
-                    src={quoteImage}
+                    src={quoteImage.src || quoteImage}
                     alt={"\u201CDon\u2019t put a limit on anything. The more you dream, the further you get.\u201D Michael Phelps"}
                   />
                 </figure>
@@ -434,6 +443,8 @@ export default function PlayerWorkspace({ user, onLogout }) {
                 </article>
               </div>
             )}
+
+            {tab === "squads" && <TrialSquadPage currentUser={user} />}
           </>
         )}
       </main>

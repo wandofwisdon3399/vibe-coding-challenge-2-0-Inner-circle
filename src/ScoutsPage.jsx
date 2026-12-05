@@ -1,7 +1,8 @@
 
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
 import CalendarDatePicker from "./CalendarDatePicker.jsx";
-import "./CoachesPage.css";
 
 const API_URL = "/api/scouts";
 

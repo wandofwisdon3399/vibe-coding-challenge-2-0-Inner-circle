@@ -1,9 +1,10 @@
+"use client";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
-import "./CoachesPage.css";
-import "./CoachWorkspace.css";
 import AttendancePage from "./AttendancePage.jsx";
 import MatchesPage from "./MatchesPage.jsx";
 import TrialReadinessPage from "./TrialReadinessPage.jsx";
+import TrialSquadPage from "./TrialSquadPage.jsx";
 import {
   useDrawer,
   usePageHistory,
@@ -37,7 +38,8 @@ const NAV = [
   { id: "players", label: "My Players", icon: "♙" },
   { id: "matches", label: "Matches", icon: "⚑" },
   { id: "attendance", label: "Attendance", icon: "☑" },
-  { id: "trials", label: "Trial Readiness", icon: "◎" },
+  { id: "trials", label: "Trial Readiness", icon: "★" },
+  { id: "squads", label: "Trial Squad", icon: "🏆" },
 ];
 
 const COACH_PAGES = NAV.map((item) => item.id);
@@ -570,6 +572,15 @@ export default function CoachWorkspace({ user, onLogout }) {
     if (page === "attendance") return <AttendancePage role="coach" />;
 
     if (page === "trials") return <TrialReadinessPage role="coach" />;
+
+    if (page === "squads") {
+      return (
+        <TrialSquadPage
+          currentUser={{ role: "coach", ...user, assignedSports: sports }}
+          onLogout={onLogout}
+        />
+      );
+    }
 
     return renderOverview();
   }

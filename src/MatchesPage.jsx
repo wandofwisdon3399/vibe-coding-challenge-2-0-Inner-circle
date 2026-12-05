@@ -1,17 +1,33 @@
+"use client";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import CalendarDatePicker from "./CalendarDatePicker.jsx";
-import "./MatchesPage.css";
 
 const API = "/api/matches";
 const SPORTS = ["Football", "Cricket", "Basketball", "Badminton", "Tennis", "Volleyball", "Other"];
-const PERFORMANCE = ["Excellent", "Good", "Average", "Needs Improvement"];
+const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const LEGACY_SCORES = { Excellent: 9, Good: 7, Average: 5, "Needs Improvement": 3 };
+
+function parseScore(value) {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "number" && value >= 1 && value <= 10) return value;
+  if (typeof value === "string" && Object.hasOwn(LEGACY_SCORES, value)) return LEGACY_SCORES[value];
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 && n <= 10 ? n : null;
+}
+
+function scoreSlug(score) {
+  if (score >= 8.5) return "excellent";
+  if (score >= 6.5) return "good";
+  if (score >= 4.5) return "average";
+  return "needs-improvement";
+}
 
 const fullName = (p) => `${p?.firstName || ""} ${p?.lastName || ""}`.trim();
 const initials = (p) => `${p?.firstName?.[0] || ""}${p?.lastName?.[0] || ""}`.toUpperCase() || "PL";
 const sportsOf = (p) => (p?.sports?.length ? p.sports : p?.sport ? [p.sport] : []);
 const isActive = (p) => (p?.status || "Active") === "Active";
 const dayOf = (m) => (m?.date ? String(m.date).slice(0, 10) : "");
-const slug = (text) => text.toLowerCase().replace(/\s+/g, "-");
 const prettyDate = (day) =>
   day ? new Date(`${day}T12:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "Date TBC";
 
@@ -36,9 +52,13 @@ function Avatar({ player }) {
     : <div className="player-avatar">{initials(player)}</div>;
 }
 
-function PerformancePill({ value }) {
-  return value
-    ? <span className={`mt-perf mt-perf-${slug(value)}`}>{value}</span>
+function PerformancePill({ value, absent = false }) {
+  if (absent) {
+    return <span className="mt-perf mt-perf-needs-improvement">Absent</span>;
+  }
+  const score = parseScore(value);
+  return score !== null
+    ? <span className={`mt-perf mt-perf-${scoreSlug(score)}`}>{score} / 10</span>
     : <span className="mt-perf mt-perf-none">Not rated</span>;
 }
 
@@ -152,7 +172,13 @@ function MatchForm({ match, defaultSport, sportOptions = SPORTS, players, onClos
 function ResultModal({ match, players, onClose, onSaved }) {
   const [result, setResult] = useState(match.result || "");
   const [rows, setRows] = useState(() =>
-    (match.participants || []).filter((p) => p.player).map((p) => ({ player: p.player, performance: p.performance || "" }))
+    (match.participants || [])
+      .filter((p) => p.player)
+      .map((p) => ({
+        player: p.player,
+        absent: Boolean(p.absent),
+        performance: p.absent ? null : parseScore(p.performance),
+      }))
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -164,12 +190,12 @@ function ResultModal({ match, players, onClose, onSaved }) {
     (p) => isActive(p) && !rowIds.has(p._id) && !suggestionIds.has(p._id) &&
       (match.sport === "Other" || sportsOf(p).some((s) => s.toLowerCase() === match.sport.toLowerCase()))
   );
-  const unrated = rows.filter((r) => !r.performance).length;
+  const unrated = rows.filter((r) => !r.absent && r.performance === null).length;
 
   const setPerformance = (id, value) =>
-    setRows((list) => list.map((r) => (r.player._id === id ? { ...r, performance: r.performance === value ? "" : value } : r)));
+    setRows((list) => list.map((r) => (r.player._id === id ? { ...r, performance: r.performance === value ? null : value } : r)));
   const removeRow = (id) => setRows((list) => list.filter((r) => r.player._id !== id));
-  const addRow = (player) => setRows((list) => (list.some((r) => r.player._id === player._id) ? list : [...list, { player, performance: "" }]));
+  const addRow = (player) => setRows((list) => (list.some((r) => r.player._id === player._id) ? list : [...list, { player, performance: null }]));
 
   async function submit(event) {
     event.preventDefault();
@@ -212,16 +238,20 @@ function ResultModal({ match, players, onClose, onSaved }) {
                   <button type="button" className="mt-remove" title="Did not play" onClick={() => removeRow(row.player._id)}>✕</button>
                 </div>
                 <div className="mt-rate-options">
-                  {PERFORMANCE.map((option) => (
-                    <button
-                      type="button"
-                      key={option}
-                      className={`mt-perf-btn mt-perf-${slug(option)} ${row.performance === option ? "on" : ""}`}
-                      onClick={() => setPerformance(row.player._id, option)}
-                    >
-                      {option}
-                    </button>
-                  ))}
+                  {row.absent ? (
+                    <span className="mt-perf mt-perf-needs-improvement">Absent on match day</span>
+                  ) : (
+                    SCORES.map((score) => (
+                      <button
+                        type="button"
+                        key={score}
+                        className={`mt-perf-btn mt-perf-${scoreSlug(score)} ${row.performance === score ? "on" : ""}`}
+                        onClick={() => setPerformance(row.player._id, score)}
+                      >
+                        {score}
+                      </button>
+                    ))
+                  )}
                 </div>
               </div>
             ))}
@@ -295,7 +325,13 @@ function MatchDetail({ id, players, version, autoResult, onBack, onEdit, onChang
   }
 
   const participants = (data?.participants || []).filter((p) => p.player);
-  const tally = PERFORMANCE.map((level) => [level, participants.filter((p) => p.performance === level).length]);
+  const ratedScores = participants
+    .filter((p) => !p.absent)
+    .map((p) => parseScore(p.performance))
+    .filter((s) => s !== null);
+  const avgMatchScore = ratedScores.length
+    ? Math.round((ratedScores.reduce((sum, s) => sum + s, 0) / ratedScores.length) * 10) / 10
+    : null;
 
   return (
     <section className="mt-detail">
@@ -350,7 +386,14 @@ function MatchDetail({ id, players, version, autoResult, onBack, onEdit, onChang
               </div>
             </div>
             {data.status === "Completed" && participants.length > 0 && (
-              <div className="mt-tally">{tally.map(([level, count]) => <span key={level} className={`mt-perf mt-perf-${slug(level)}`}>{level} · {count}</span>)}</div>
+              <div className="mt-tally">
+                <span className="mt-perf mt-perf-none">Rated · {ratedScores.length} / {participants.length}</span>
+                {avgMatchScore !== null && (
+                  <span className={`mt-perf mt-perf-${scoreSlug(avgMatchScore)}`}>
+                    Match Avg · {avgMatchScore} / 10
+                  </span>
+                )}
+              </div>
             )}
             {participants.length === 0 ? (
               <div className="empty-state">
@@ -362,7 +405,7 @@ function MatchDetail({ id, players, version, autoResult, onBack, onEdit, onChang
                   <div className="mt-person" key={p.player._id}>
                     <Avatar player={p.player} />
                     <div className="mt-person-info"><strong>{fullName(p.player)}</strong><small>{p.player.playerId || ""} · {sportsOf(p.player).join(", ")}</small></div>
-                    {data.status === "Completed" ? <PerformancePill value={p.performance} /> : null}
+                    {data.status === "Completed" ? <PerformancePill value={p.performance} absent={p.absent} /> : null}
                   </div>
                 ))}
               </div>

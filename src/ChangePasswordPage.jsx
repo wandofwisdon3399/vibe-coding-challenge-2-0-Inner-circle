@@ -1,6 +1,6 @@
+"use client";
+
 import { useState } from "react";
-import "./LoginPage.css";
-import "./ChangePasswordPage.css";
 
 const AUTH_URL = "/api/auth";
 const MIN_LENGTH = 12;

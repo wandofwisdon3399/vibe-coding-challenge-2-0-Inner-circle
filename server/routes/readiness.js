@@ -193,10 +193,34 @@ router.get("/:id", async (req, res) => {
       .sort({ date: -1 })
       .lean();
 
+    const matchDays = [
+      ...new Set(
+        matches
+          .map((m) => (m.date ? new Date(m.date).toISOString().slice(0, 10) : ""))
+          .filter(Boolean)
+      ),
+    ];
+
+    const absentMatchDays = new Set(
+      matchDays.length
+        ? (
+            await Attendance.find({
+              player: player._id,
+              date: { $in: matchDays },
+              status: "Absent",
+            })
+              .select("date")
+              .lean()
+          ).map((r) => r.date)
+        : []
+    );
+
     const matchHistory = matches.map((match) => {
       const mine = (match.participants || []).find(
         (p) => String(p.player) === String(player._id)
       );
+      const day = match.date ? new Date(match.date).toISOString().slice(0, 10) : "";
+      const absent = Boolean(day && absentMatchDays.has(day));
 
       return {
         _id: match._id,
@@ -205,7 +229,8 @@ router.get("/:id", async (req, res) => {
         date: match.date,
         opponent: match.opponent,
         result: match.result,
-        performance: mine?.performance || "",
+        absent,
+        performance: absent ? null : mine?.performance || "",
       };
     });
 

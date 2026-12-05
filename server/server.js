@@ -12,6 +12,7 @@ import attendanceRouter from "./routes/attendance.js";
 import coachesRouter from "./routes/coaches.js";
 import scoutsRouter from "./routes/scouts.js";
 import readinessRouter from "./routes/readiness.js";
+import squadsRouter from "./routes/squads.js";
 
 import { backfillPlayers } from "./utils/playerSetup.js";
 
@@ -66,6 +67,7 @@ app.use("/api/attendance", attendanceRouter);
 app.use("/api/coaches", coachesRouter);
 app.use("/api/scouts", scoutsRouter);
 app.use("/api/readiness", readinessRouter);
+app.use("/api/squads", squadsRouter);
 
 // Unknown /api routes must answer with JSON, never an HTML page
 // Home route
@@ -145,6 +147,7 @@ async function startServer() {
       console.log("Coach API mounted at /api/coaches");
       console.log("Scout API mounted at /api/scouts");
       console.log("Readiness API mounted at /api/readiness");
+      console.log("Squad API mounted at /api/squads");
     });
 
   } catch (error) {

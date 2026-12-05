@@ -1,5 +1,6 @@
+"use client";
+
 import { useState } from "react";
-import "./CoachesPage.css";
 
 // Shows newly created login details once. Styles come from CoachesPage.css.
 export default function LoginCredentialsPanel({

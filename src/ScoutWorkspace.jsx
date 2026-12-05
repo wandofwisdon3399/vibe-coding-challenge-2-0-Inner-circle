@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
-import "./ScoutWorkspace.css";
+import TrialSquadPage from "./TrialSquadPage.jsx";
 
 const PLAYERS_URL = "/api/players";
 
@@ -44,6 +46,7 @@ function Avatar({ player, large }) {
 // Read-only workspace for Scout accounts. The backend only ever returns
 // players who meet the Ready criteria; nothing here can edit data.
 export default function ScoutWorkspace({ user, onLogout }) {
+  const [tab, setTab] = useState("players");
   const [players, setPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -115,14 +118,43 @@ export default function ScoutWorkspace({ user, onLogout }) {
 
       <main className="sw-main">
         <section className="sw-intro">
-          <h1>Ready Players</h1>
+          <h1>{tab === "players" ? "Ready Players" : "Trial Squads"}</h1>
           <p>
-            Players who meet the academy's trial-readiness criteria. This view
-            is read-only.
+            {tab === "players"
+              ? "Players who meet the academy's trial-readiness criteria. This view is read-only."
+              : "View trial squads selected by coaches and admins. This view is read-only."}
           </p>
+          <div style={{ display: "flex", gap: "10px", marginTop: "14px" }}>
+            <button
+              type="button"
+              className="sw-button"
+              style={{
+                background: tab === "players" ? "#111827" : undefined,
+                color: tab === "players" ? "#fff" : undefined,
+              }}
+              onClick={() => setTab("players")}
+            >
+              Ready Players
+            </button>
+            <button
+              type="button"
+              className="sw-button"
+              style={{
+                background: tab === "squads" ? "#111827" : undefined,
+                color: tab === "squads" ? "#fff" : undefined,
+              }}
+              onClick={() => setTab("squads")}
+            >
+              Trial Squads
+            </button>
+          </div>
         </section>
 
-        <section className="sw-controls">
+        {tab === "squads" ? (
+          <TrialSquadPage currentUser={user} />
+        ) : (
+          <>
+            <section className="sw-controls">
           <input
             type="search"
             placeholder="Search name, Player ID, position or sport..."
@@ -180,6 +212,8 @@ export default function ScoutWorkspace({ user, onLogout }) {
               </button>
             ))}
           </div>
+        )}
+          </>
         )}
       </main>
 

@@ -44,6 +44,7 @@ export function useDrawer() {
 // The page named in the address bar (#matches), if it is one of the pages
 // this user is allowed to see.
 export function pageFromHash(validPages, fallback) {
+  if (typeof window === "undefined") return fallback;
   const id = window.location.hash.slice(1);
   return validPages.includes(id) ? id : fallback;
 }

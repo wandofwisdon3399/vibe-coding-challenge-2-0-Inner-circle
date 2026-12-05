@@ -1,5 +1,7 @@
+"use client";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import "./AttendancePage.css";
+import CalendarDatePicker from "./CalendarDatePicker.jsx";
 
 const API = "/api/attendance";
 const STATUSES = ["Present", "Late", "Absent", "Excused"];
@@ -599,7 +601,15 @@ function MonthlyReport() {
           <button className="secondary-button compact" onClick={() => setMonth(shiftMonth(month, -1))}>‹ Previous</button>
           <strong>{monthLabel}</strong>
           <button className="secondary-button compact" onClick={() => setMonth(shiftMonth(month, 1))}>Next ›</button>
-          <input type="month" className="att-month-input" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
+          <div style={{ minWidth: "190px" }}>
+            <CalendarDatePicker
+              mode="month"
+              value={month}
+              onChange={(m) => m && setMonth(m)}
+              allowClear={false}
+              placeholder="Choose month"
+            />
+          </div>
           <button className="primary-button compact" onClick={downloadCsv} disabled={!data || data.players.length === 0}>⬇ Download CSV</button>
         </div>
 

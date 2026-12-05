@@ -1,7 +1,7 @@
 import Player from "../models/Player.js";
 import Attendance from "../models/Attendance.js";
 import AttendanceSession from "../models/AttendanceSession.js";
-import Match from "../models/Match.js";
+import Match, { normalizePerformanceScore } from "../models/Match.js";
 
 // The ONE place where "Ready" is defined.
 // Admin, Coach, Scout and the Trial Readiness page all use this file.
@@ -16,20 +16,13 @@ export const CLOSED_SESSION_FILTER = {
   closedAt: { $ne: null },
 };
 
-const PERFORMANCE_SCORE = {
-  Excellent: 4,
-  Good: 3,
-  Average: 2,
-  "Needs Improvement": 1,
-};
-
 const round1 = (n) => Math.round(n * 10) / 10;
 
 function performanceLabel(avg) {
   if (avg === null) return "";
-  if (avg >= 3.5) return "Excellent";
-  if (avg >= 2.5) return "Good";
-  if (avg >= 1.5) return "Average";
+  if (avg >= 8.5) return "Excellent";
+  if (avg >= 6.5) return "Good";
+  if (avg >= 4.5) return "Average";
   return "Needs Improvement";
 }
 
@@ -191,8 +184,8 @@ export async function evaluatePlayers({
       const item = matchesBy.get(id);
       item.count++;
 
-      const score = PERFORMANCE_SCORE[participant.performance];
-      if (score) item.scores.push(score);
+      const score = normalizePerformanceScore(participant.performance);
+      if (score !== null && score !== undefined) item.scores.push(score);
     }
   }
 
@@ -241,6 +234,16 @@ export async function evaluatePlayers({
     });
   }
 
+  // Compare players for trial readiness: Ready first, then criteria met,
+  // then average 1-10 match score (desc), then attendance % (desc).
+  result.evaluations.sort(
+    (a, b) =>
+      Number(b.ready) - Number(a.ready) ||
+      b.criteriaMet - a.criteriaMet ||
+      (b.metrics.avgPerformance ?? -1) - (a.metrics.avgPerformance ?? -1) ||
+      (b.metrics.attendancePct ?? -1) - (a.metrics.attendancePct ?? -1)
+  );
+
   return result;
 }
 
@@ -254,4 +257,135 @@ export async function getReadyPlayerDocs(select) {
 export async function getReadyPlayerIds() {
   const { evaluations } = await evaluatePlayers({ select: "_id" });
   return evaluations.filter((e) => e.ready).map((e) => e.player._id);
+}
+
+// Get the average performance score for a player in a specific sport
+export async function getPlayerSportAverage(playerId, sport) {
+  const Match = (await import("../models/Match.js")).default;
+
+  const stats = await Match.aggregate([
+    {
+      $match: {
+        status: "Completed",
+        sport: { $regex: `^${sport.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, $options: "i" },
+        "participants.player": playerId,
+      },
+    },
+    { $unwind: "$participants" },
+    {
+      $match: {
+        "participants.player": playerId,
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        avgScore: {
+          $avg: {
+            $cond: [
+              { $isNumber: "$participants.performance" },
+              "$participants.performance",
+              {
+                $switch: {
+                  branches: [
+                    { case: { $eq: ["$participants.performance", "Excellent"] }, then: 9 },
+                    { case: { $eq: ["$participants.performance", "Good"] }, then: 7 },
+                    { case: { $eq: ["$participants.performance", "Average"] }, then: 5 },
+                    { case: { $eq: ["$participants.performance", "Needs Improvement"] }, then: 3 },
+                  ],
+                  default: null,
+                },
+              },
+            ],
+          },
+        },
+        count: { $sum: 1 },
+      },
+    },
+  ]);
+
+  if (!stats.length || stats[0].avgScore === null) {
+    return null;
+  }
+
+  return round1(stats[0].avgScore);
+}
+
+// Get eligible players for squad selection with their sport-specific averages
+export async function getEligiblePlayersForSquad(sport, dateStr, excludeLockedSquad = null) {
+  const { evaluations } = await evaluatePlayers({
+    sports: [sport],
+    select: "playerId firstName lastName age sport sports position photo status",
+  });
+
+  const readyPlayers = evaluations
+    .filter((e) => e.ready && e.player.status === "Active")
+    .map((e) => e.player);
+
+  const Attendance = (await import("../models/Attendance.js")).default;
+  const AttendanceSession = (await import("../models/AttendanceSession.js")).default;
+  const Squad = (await import("../models/Squad.js")).default;
+
+  const closedSession = await AttendanceSession.findOne({
+    date: dateStr,
+    status: "Closed",
+  });
+
+  const eligiblePlayers = [];
+
+  for (const player of readyPlayers) {
+    // Skip if in excluded squad
+    if (excludeLockedSquad?._id) {
+      const inExcluded = excludeLockedSquad.members?.some(
+        (m) => String(m.player) === String(player._id)
+      );
+      if (inExcluded) continue;
+    }
+
+    // Check if in another squad on same date
+    const otherSquad = await Squad.findOne({
+      date: dateStr,
+      sport,
+      locked: { $ne: true },
+      _id: { $ne: excludeLockedSquad?._id },
+      "members.player": player._id,
+    });
+
+    if (otherSquad) continue;
+
+    // Check if absent
+    if (closedSession) {
+      const absent = await Attendance.findOne({
+        player: player._id,
+        session: closedSession._id,
+        status: "Absent",
+      });
+
+      if (absent) continue;
+    }
+
+    const avgScore = await getPlayerSportAverage(player._id, sport);
+
+    eligiblePlayers.push({
+      playerId: player.playerId,
+      firstName: player.firstName,
+      lastName: player.lastName,
+      age: player.age,
+      position: player.position,
+      photo: player.photo,
+      sport: player.sport,
+      sports: player.sports,
+      avgScore,
+    });
+  }
+
+  // Sort by avgScore descending (null scores last)
+  eligiblePlayers.sort((a, b) => {
+    if (a.avgScore === null && b.avgScore === null) return 0;
+    if (a.avgScore === null) return 1;
+    if (b.avgScore === null) return -1;
+    return b.avgScore - a.avgScore;
+  });
+
+  return eligiblePlayers;
 }

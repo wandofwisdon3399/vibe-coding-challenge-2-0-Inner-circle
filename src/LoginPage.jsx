@@ -1,5 +1,6 @@
+"use client";
+
 import { useState } from "react";
-import "./LoginPage.css";
 import heroImage from "./assets/login-hero.jpg";
 
 const AUTH_URL = "/api/auth";
@@ -31,10 +32,23 @@ export default function LoginPage({ onLogin }) {
         }),
       });
 
-      const data = await response.json();
+      const text = await response.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        throw new Error(
+          `Unexpected server response (HTTP ${response.status}). Make sure the backend is running (npm run server).`
+        );
+      }
 
       if (!response.ok) {
-        throw new Error(data.message || "Login failed.");
+        throw new Error(
+          data.message ||
+            (response.status >= 500
+              ? "Cannot reach the backend server. Make sure it is running (npm run server)."
+              : "Login failed.")
+        );
       }
 
       onLogin(data.user);
@@ -48,7 +62,7 @@ export default function LoginPage({ onLogin }) {
   return (
     <div className="lp-page">
       <aside className="lp-visual">
-        <img className="lp-photo" src={heroImage} alt="" />
+        <img className="lp-photo" src={heroImage.src || heroImage} alt="" />
         <div className="lp-shade" />
 
         <div className="lp-visual-footer">
