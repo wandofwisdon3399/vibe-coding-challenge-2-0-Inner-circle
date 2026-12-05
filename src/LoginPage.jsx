@@ -1,9 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import heroImage from "./assets/login-hero.jpg";
 
 const AUTH_URL = "/api/auth";
+
+const DEMO_ACCOUNTS = [
+  { role: "Coach (Football & Basketball)", username: "coach.rahul@sample.test", password: "SamplePass123!" },
+  { role: "Scout (Read-only Ready Players)", username: "scout.meera@sample.test", password: "SamplePass123!" },
+  { role: "Player (Aarav Sharma · Ready)", username: "sa-0107", password: "SamplePass123!" },
+];
 
 export default function LoginPage({ onLogin, onBack }) {
   const [username, setUsername] = useState("");
@@ -61,9 +66,13 @@ export default function LoginPage({ onLogin, onBack }) {
 
   return (
     <div className="lp-page">
-      <aside className="lp-visual">
-        <img className="lp-photo" src={heroImage.src || heroImage} alt="" />
-        <div className="lp-shade" />
+      <aside className="lp-visual lp-quote-panel">
+        <div className="lp-quote-body">
+          <blockquote className="lp-quote-text">
+            &ldquo;Be the athlete no one wants to compete against.&rdquo;
+          </blockquote>
+          <span className="lp-quote-rule" aria-hidden="true" />
+        </div>
 
         <div className="lp-visual-footer">
           <div className="lp-logo">
@@ -150,10 +159,37 @@ export default function LoginPage({ onLogin, onBack }) {
             {showLostHint && (
               <p className="lp-hint">
                 Online password reset is not available yet. Please ask your
-                academy admin to help you get back in.
+                Head Coach (Admin) to help you get back in.
               </p>
             )}
           </form>
+
+          <div className="lp-demo-box">
+            <div className="lp-demo-head">
+              <strong>Demo Accounts</strong>
+              <span>Click to fill credentials</span>
+            </div>
+            <div className="lp-demo-list">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.username}
+                  type="button"
+                  className="lp-demo-item"
+                  onClick={() => {
+                    setUsername(acc.username);
+                    setPassword(acc.password);
+                    setError("");
+                  }}
+                >
+                  <strong>{acc.role}</strong>
+                  <span>{acc.username} · {acc.password}</span>
+                </button>
+              ))}
+            </div>
+            <p className="lp-demo-note">
+              Head Coach (Admin) uses the account created during initial setup.
+            </p>
+          </div>
         </div>
 
         <footer className="lp-bottom">
