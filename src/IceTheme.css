@@ -71,7 +71,7 @@ body,
 .footer,
 .sw-user span,
 .pw-user span {
-  color: #556f8d !important;
+  color: #3b5573 !important;
 }
 
 .breadcrumb strong {
@@ -187,8 +187,12 @@ body,
 .pw-list dt,
 .cw-list dt,
 .info-list dt,
-.sw-details dt {
-  color: #556f8d !important;
+.sw-details dt,
+.cw-counts span,
+.cw-items small,
+.cw-items p,
+.cw-sports {
+  color: #3b5573 !important;
 }
 
 .eyebrow,
@@ -499,5 +503,43 @@ textarea:focus,
   background: rgba(242, 247, 253, 0.85) !important;
   border: 1px solid rgba(52, 93, 142, 0.14) !important;
   color: #15283f !important;
+}
+
+/* Coach Workspace & Sport Chips (replaces pink pills and dark match cards) */
+.cw-sports em {
+  background: rgba(56, 116, 184, 0.12) !important;
+  border: 1px solid rgba(56, 116, 184, 0.28) !important;
+  color: #1c3a5e !important;
+  font-weight: 600 !important;
+}
+
+.cw-items li {
+  background: rgba(242, 247, 253, 0.9) !important;
+  border: 1px solid rgba(52, 93, 142, 0.14) !important;
+  color: #15283f !important;
+}
+
+.cw-items li strong {
+  color: #15283f !important;
+}
+
+.coaches-page .sport-chip {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(52, 93, 142, 0.22) !important;
+  color: #1c3a5e !important;
+}
+
+.coaches-page .sport-chip.on {
+  background: linear-gradient(135deg, #2d598a, #4177b5) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+.cw-position {
+  border-top-color: rgba(52, 93, 142, 0.14) !important;
+}
+
+.cw-position label {
+  color: #3b5573 !important;
 }
 
