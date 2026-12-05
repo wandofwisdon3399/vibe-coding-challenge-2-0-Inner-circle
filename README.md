@@ -19,7 +19,7 @@ The **Head Coach (`admin` role)** oversees the entire academy:
 ### Coach (`coach` role)
 - Scoped strictly to their `assignedSports`.
 - View active players in their sports and update playing positions.
-- Mark daily attendance during open sessions.
+- Mark daily attendance and open or close/lock daily sessions (reopening a closed session remains Head Coach / Admin only).
 - Schedule matches and record 1–10 scores for their assigned sports.
 - View Trial Readiness and build/lock Trial Squads for their assigned sports.
 

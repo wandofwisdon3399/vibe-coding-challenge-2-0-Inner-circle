@@ -52,8 +52,9 @@ function StatusPill({ status }) {
   return <span className={`status-pill att-pill att-pill-${status.toLowerCase()}`}>{status}</span>;
 }
 
-// canManage = Admin: only Admin may start, close or reopen sessions.
-function DailyAttendance({ canManage = true }) {
+// canManage = Admin or Coach: may start and close/lock sessions.
+// canReopen = Admin only: may reopen a closed session.
+function DailyAttendance({ canManage = true, canReopen = true }) {
   const [today, setToday] = useState(null);      // { date, session, counts, activePlayers }
   const [sessions, setSessions] = useState([]);  // recent sessions
   const [detail, setDetail] = useState(null);    // the session being shown, with its records
@@ -315,7 +316,7 @@ function DailyAttendance({ canManage = true }) {
               </p>
             )}
 
-            {canManage && (
+            {(isOpen ? canManage : canReopen) && (
               <div className="att-actions">
                 {isOpen
                   ? <button className="primary-button" onClick={closeSession} disabled={busy}>Close Session</button>
@@ -679,7 +680,14 @@ export default function AttendancePage({ role = "admin" }) {
         <button className={`att-tab ${view === "daily" ? "active" : ""}`} onClick={() => setView("daily")}>Today &amp; sessions</button>
         <button className={`att-tab ${view === "monthly" ? "active" : ""}`} onClick={() => setView("monthly")}>Monthly report</button>
       </div>
-      {view === "daily" ? <DailyAttendance canManage={role === "admin"} /> : <MonthlyReport />}
+      {view === "daily" ? (
+        <DailyAttendance
+          canManage={role === "admin" || role === "coach"}
+          canReopen={role === "admin"}
+        />
+      ) : (
+        <MonthlyReport />
+      )}
     </>
   );
 }

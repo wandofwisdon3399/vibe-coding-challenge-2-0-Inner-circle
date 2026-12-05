@@ -197,8 +197,8 @@ router.get("/sessions", async (_req, res) => {
   }
 });
 
-// Start today's session: Admin only.
-router.post("/sessions/start", authorizeRoles("admin"), async (req, res) => {
+// Start today's session: Admin or Coach.
+router.post("/sessions/start", authorizeRoles("admin", "coach"), async (req, res) => {
   try {
     const date = todayString();
     const existing = await AttendanceSession.findOne({ date });
@@ -447,8 +447,8 @@ router.delete(
 
 // ---------- Close / Reopen ----------
 
-// Close the academy-wide session: Admin only.
-router.post("/sessions/:id/close", authorizeRoles("admin"), async (req, res) => {
+// Close the academy-wide session: Admin or Coach.
+router.post("/sessions/:id/close", authorizeRoles("admin", "coach"), async (req, res) => {
   try {
     const session = await loadSession(req, res);
     if (!session || !requireOpen(session, res)) return;
@@ -507,7 +507,7 @@ router.post("/sessions/:id/close", authorizeRoles("admin"), async (req, res) => 
     res.json({
       session: closed,
       autoAbsent: missing.length,
-      counts: await countsFor(session._id),
+      counts: await countsFor(session._id, req),
     });
   } catch (error) {
     console.error("Close session error:", error.message);
