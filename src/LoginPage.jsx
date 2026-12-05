@@ -5,7 +5,7 @@ import heroImage from "./assets/login-hero.jpg";
 
 const AUTH_URL = "/api/auth";
 
-export default function LoginPage({ onLogin }) {
+export default function LoginPage({ onLogin, onBack }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -76,8 +76,16 @@ export default function LoginPage({ onLogin }) {
 
       <main className="lp-form-side">
         <header className="lp-top">
-          <strong>SportSync Academy</strong>
-          <span>Academy Management Platform</span>
+          <div>
+            <strong>SportSync Academy</strong>
+          </div>
+          {onBack ? (
+            <button type="button" className="lp-back-btn" onClick={onBack}>
+              ← Back to Home
+            </button>
+          ) : (
+            <span>Academy Management Platform</span>
+          )}
         </header>
 
         <div className="lp-form-wrap">

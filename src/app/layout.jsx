@@ -11,6 +11,8 @@ import "../AttendancePage.css";
 import "../PlayerWorkspace.css";
 import "../ScoutWorkspace.css";
 import "../TrialReadinessPage.css";
+import "../LandingPage.css";
+import "../IceTheme.css";
 
 export const metadata = {
   title: "SportSync — Sports Academy Manager",

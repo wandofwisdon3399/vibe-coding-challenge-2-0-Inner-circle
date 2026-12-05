@@ -1,0 +1,361 @@
+/* ============================================================================
+   SportSync Frosted-Ice Athletic Theme
+   Unifies Admin, Coach, Scout, Player, Attendance, Matches, Coaches, Scouts,
+   Trial Readiness, and Trial Squads with the sky-blue glassmorphic aesthetic.
+   ============================================================================ */
+
+body,
+.app-shell,
+.sw-page,
+.pw-page,
+.auth-loading {
+  background:
+    radial-gradient(circle at 80% 10%, rgba(124, 173, 224, 0.26), transparent 44%),
+    radial-gradient(circle at 12% 35%, rgba(255, 255, 255, 0.85), transparent 40%),
+    linear-gradient(160deg, #e7f0f9 0%, #d9e7f5 50%, #edf4fb 100%) fixed !important;
+  color: #15283f !important;
+}
+
+.auth-loading h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  color: #15283f !important;
+}
+
+.auth-loading p {
+  color: #556f8d !important;
+}
+
+/* Sidebar & Topbar */
+.sidebar,
+.pd-drawer {
+  background: rgba(255, 255, 255, 0.68) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(20px);
+  box-shadow: 8px 0 32px rgba(24, 58, 98, 0.06);
+}
+
+.topbar,
+.sw-header,
+.pw-header {
+  background: rgba(255, 255, 255, 0.65) !important;
+  border-bottom: 1px solid rgba(52, 93, 142, 0.14) !important;
+  backdrop-filter: blur(18px);
+}
+
+.brand-icon,
+.sw-brand-icon,
+.pw-brand-icon,
+.top-avatar,
+.avatar,
+.player-avatar,
+.pw-avatar {
+  background: linear-gradient(135deg, #2b5482, #4883c5) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px rgba(43, 84, 130, 0.22);
+}
+
+.brand-copy h2,
+.sw-brand strong,
+.pw-brand strong,
+.pd-head strong {
+  color: #15283f !important;
+}
+
+.brand-copy span,
+.sw-brand span,
+.pw-brand span,
+.pd-head span,
+.menu-label,
+.breadcrumb span,
+.today-label,
+.footer,
+.sw-user span,
+.pw-user span {
+  color: #556f8d !important;
+}
+
+.breadcrumb strong {
+  color: #15283f !important;
+}
+
+.nav-item,
+.pd-nav button {
+  color: #3a5678 !important;
+  border-radius: 12px !important;
+}
+
+.nav-item:hover,
+.pd-nav button:hover {
+  background: rgba(56, 116, 184, 0.1) !important;
+  color: #15283f !important;
+}
+
+.nav-item.active,
+.pd-nav button.active {
+  background: linear-gradient(135deg, #2d598a, #4177b5) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 22px rgba(45, 89, 138, 0.24) !important;
+}
+
+.nav-item.active .nav-count {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+.nav-count {
+  background: rgba(56, 116, 184, 0.14) !important;
+  color: #2c5584 !important;
+}
+
+/* Cards, Panels, Modals, Rows */
+.panel,
+.stat-card,
+.match-item,
+.player-row,
+.coach-row,
+.sw-card,
+.sw-modal,
+.pw-panel,
+.pw-stats article,
+.pw-counts article,
+.tr-stat,
+.tr-rules,
+.tr-row,
+.tr-sport,
+.tr-modal,
+.mt-modal,
+.att-dialog,
+.help-card,
+.profile,
+.coach-credentials,
+.cw-hero,
+.mt-detail-head,
+.mt-person,
+.dw-card {
+  background: rgba(255, 255, 255, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 14px 34px rgba(25, 58, 98, 0.07) !important;
+  backdrop-filter: blur(18px);
+  color: #15283f !important;
+}
+
+.player-row.selected,
+.mt-pick.on {
+  background: rgba(56, 116, 184, 0.13) !important;
+  border-color: rgba(47, 98, 156, 0.45) !important;
+}
+
+.welcome-row h1,
+.section-heading h2,
+.panel h2,
+.panel h3,
+.sw-intro h1,
+.pw-hero h1,
+.tr-modal-head h2,
+.mt-detail-head h1,
+.stat-card strong,
+.pw-stats strong,
+.pw-counts strong,
+.tr-stat b,
+.dw-big b {
+  color: #15283f !important;
+}
+
+.welcome-row h1,
+.sw-intro h1,
+.pw-hero h1 {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+.welcome-row p,
+.section-heading p,
+.player-info span,
+.player-info small,
+.coach-main-info p,
+.coach-meta span,
+.muted-text,
+.cw-muted,
+.sw-muted,
+.pw-muted,
+.tr-muted,
+.mt-muted,
+.att-muted,
+.stat-card span,
+.stat-card small,
+.pw-stats span,
+.pw-stats small,
+.pw-list dt,
+.cw-list dt,
+.info-list dt,
+.sw-details dt {
+  color: #556f8d !important;
+}
+
+.eyebrow,
+.pw-kicker {
+  color: #2f629c !important;
+}
+
+.live-dot {
+  background: #3874b8 !important;
+  box-shadow: 0 0 0 4px rgba(56, 116, 184, 0.2) !important;
+}
+
+/* Primary & Secondary Buttons */
+.primary-button {
+  background: linear-gradient(135deg, #2d598a, #4177b5) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 10px 22px rgba(45, 89, 138, 0.24) !important;
+}
+
+.primary-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.secondary-button,
+.sw-button,
+.pw-button,
+.back-button,
+.tr-refresh,
+.drawer-logout,
+.icon-button,
+.menu-button,
+.pw-menu-button {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 1px solid rgba(52, 93, 142, 0.22) !important;
+  color: #1c3a5e !important;
+  border-radius: 999px !important;
+}
+
+.secondary-button:hover:not(:disabled),
+.sw-button:hover,
+.pw-button:hover,
+.back-button:hover,
+.tr-refresh:hover,
+.drawer-logout:hover {
+  background: #ffffff !important;
+}
+
+.text-button {
+  color: #2f629c !important;
+}
+
+/* Tabs & Filters */
+.att-tab,
+.tr-tabs button,
+.pw-tabs button,
+.filter-tab {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border: 1px solid rgba(52, 93, 142, 0.16) !important;
+  color: #3a5678 !important;
+}
+
+.att-tab.active,
+.tr-tabs button.active,
+.pw-tabs button.active,
+.filter-tab.active {
+  background: linear-gradient(135deg, #2d598a, #4177b5) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+/* Form Inputs & Selects */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea,
+.calendar-trigger {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(52, 93, 142, 0.22) !important;
+  color: #15283f !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.calendar-trigger:focus-visible {
+  outline: none !important;
+  border-color: #3874b8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 116, 184, 0.16) !important;
+}
+
+.calendar-popover {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(52, 93, 142, 0.22) !important;
+  box-shadow: 0 20px 44px rgba(24, 58, 98, 0.16) !important;
+  color: #15283f !important;
+}
+
+.calendar-header strong,
+.calendar-grid > button {
+  color: #15283f !important;
+}
+
+.calendar-header button,
+.calendar-header select {
+  background: rgba(56, 116, 184, 0.12) !important;
+  color: #1c3a5e !important;
+}
+
+.calendar-grid > button:hover {
+  background: rgba(56, 116, 184, 0.14) !important;
+}
+
+.calendar-grid > button.selected {
+  background: linear-gradient(135deg, #2d598a, #4177b5) !important;
+  color: #ffffff !important;
+}
+
+.calendar-footer button {
+  background: rgba(56, 116, 184, 0.1) !important;
+  color: #2f629c !important;
+}
+
+/* Status & Readiness Pills */
+.status-pill {
+  background: rgba(56, 116, 184, 0.12) !important;
+  color: #1f4c7e !important;
+  border: 1px solid rgba(56, 116, 184, 0.22) !important;
+}
+
+.status-pill.status-active,
+.tr-badge.ready {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #065f46 !important;
+  border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+.status-pill.status-inactive,
+.tr-badge.not-ready {
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: #991b1b !important;
+  border-color: rgba(239, 68, 68, 0.28) !important;
+}
+
+/* Tables */
+.tr-table th,
+.att-month th {
+  background: rgba(56, 116, 184, 0.08) !important;
+  color: #365273 !important;
+  border-bottom: 1px solid rgba(52, 93, 142, 0.16) !important;
+}
+
+.tr-table td,
+.att-month td {
+  color: #15283f !important;
+  border-bottom: 1px solid rgba(52, 93, 142, 0.1) !important;
+}
+
+.att-sticky {
+  background: rgba(244, 248, 253, 0.96) !important;
+}
+
+/* Overlays */
+.tr-overlay,
+.sw-overlay,
+.mt-modal-backdrop,
+.att-dialog-backdrop {
+  background: rgba(18, 38, 62, 0.36) !important;
+  backdrop-filter: blur(6px);
+}

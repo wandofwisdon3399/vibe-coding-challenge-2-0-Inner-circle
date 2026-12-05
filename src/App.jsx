@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import LoginPage from "./LoginPage.jsx";
+import LandingPage from "./LandingPage.jsx";
 import ChangePasswordPage from "./ChangePasswordPage.jsx";
 import AttendancePage, { PlayerAttendanceCard } from "./AttendancePage.jsx";
 import CalendarDatePicker from "./CalendarDatePicker.jsx";
@@ -121,6 +122,7 @@ function App() {
 
   // Authentication
   const [currentUser, setCurrentUser] = useState(null);
+  const [showLogin, setShowLogin] = useState(false);
   const [newPlayerCredentials, setNewPlayerCredentials] = useState(null);
   const [authChecking, setAuthChecking] = useState(true);
 
@@ -1604,9 +1606,20 @@ function App() {
     );
   }
 
-  // Show login page when no user is authenticated
+  // Show landing page or login page when no user is authenticated
   if (!currentUser) {
-    return <LoginPage onLogin={handleLogin} />;
+    if (!showLogin) {
+      return <LandingPage onSignIn={() => setShowLogin(true)} />;
+    }
+    return (
+      <LoginPage
+        onLogin={(user) => {
+          setShowLogin(false);
+          handleLogin(user);
+        }}
+        onBack={() => setShowLogin(false)}
+      />
+    );
   }
 
   // Force a new password before any other screen is available
