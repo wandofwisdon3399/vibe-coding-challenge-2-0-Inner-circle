@@ -359,3 +359,145 @@ textarea:focus,
   background: rgba(18, 38, 62, 0.36) !important;
   backdrop-filter: blur(6px);
 }
+
+/* Dashboard Hero Banner (replaces burgundy/dark banner) */
+.hero-banner {
+  background: linear-gradient(135deg, #1a375b 0%, #2b588c 55%, #427ec0 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 20px 44px rgba(24, 58, 98, 0.18) !important;
+  color: #ffffff !important;
+}
+
+.hero-banner::before,
+.hero-banner::after {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 70%) !important;
+}
+
+.hero-banner .eyebrow,
+.hero-eyebrow {
+  color: #b9d8fa !important;
+}
+
+.hero-banner h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  color: #ffffff !important;
+}
+
+.hero-banner p,
+.hero-tag {
+  color: rgba(255, 255, 255, 0.84) !important;
+}
+
+/* Stat Card Icons (replaces pink/red icons) */
+.stat-icon {
+  background: rgba(56, 116, 184, 0.12) !important;
+  color: #2f629c !important;
+  border: 1px solid rgba(56, 116, 184, 0.2) !important;
+}
+
+/* Dashboard Widgets (Attendance bars, Upcoming Matches, Recent Activity) */
+.dw-bar,
+.tr-bar {
+  background: rgba(56, 116, 184, 0.14) !important;
+}
+
+.dw-bar i,
+.tr-bar span.met {
+  background: linear-gradient(90deg, #2b5482, #4883c5) !important;
+}
+
+.dw-mini-counts,
+.dw-big span,
+.dw-trend small,
+.dw-trend-col span,
+.dw-trend-col em,
+.dw-empty p,
+.dw-feed-row small {
+  color: #556f8d !important;
+}
+
+.dw-mini-counts b {
+  color: #15283f !important;
+}
+
+.dw-mini-counts b.dw-green {
+  color: #0f766e !important;
+}
+
+.dw-mini-counts b.dw-amber {
+  color: #b45309 !important;
+}
+
+.dw-mini-counts b.dw-red {
+  color: #b91c1c !important;
+}
+
+.dw-mini-counts b.dw-purple {
+  color: #5b21b6 !important;
+}
+
+.dw-trend-col i {
+  background: linear-gradient(180deg, #4a88cc, #2c5584) !important;
+}
+
+.dw-match {
+  background: rgba(242, 247, 253, 0.9) !important;
+  border: 1px solid rgba(52, 93, 142, 0.14) !important;
+}
+
+.dw-date {
+  background: rgba(56, 116, 184, 0.12) !important;
+}
+
+.dw-date b {
+  color: #2c5584 !important;
+}
+
+.dw-date span,
+.dw-match-info span {
+  color: #556f8d !important;
+}
+
+.dw-match-info strong,
+.dw-feed-text {
+  color: #15283f !important;
+}
+
+.dw-when {
+  color: #2f629c !important;
+}
+
+.dw-when.today {
+  color: #0f766e !important;
+}
+
+.dw-feed-row {
+  border-bottom-color: rgba(52, 93, 142, 0.12) !important;
+}
+
+.dw-feed-icon {
+  background: rgba(56, 116, 184, 0.12) !important;
+  color: #2c5584 !important;
+}
+
+/* Matches & Attendance inner chips */
+.mt-perf-btn,
+.mt-chip {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(52, 93, 142, 0.2) !important;
+  color: #1c3a5e !important;
+}
+
+.mt-perf-btn.on {
+  background: linear-gradient(135deg, #2d598a, #4177b5) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+.mt-pick {
+  background: rgba(242, 247, 253, 0.85) !important;
+  border: 1px solid rgba(52, 93, 142, 0.14) !important;
+  color: #15283f !important;
+}
+
