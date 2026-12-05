@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node server/server.js",
+    "next:start": "next start",
     "server": "node --watch server/server.js",
-    "server:start": "node server/server.js",
     "lint": "eslint ."
   },
   "dependencies": {
